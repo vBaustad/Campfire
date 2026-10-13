@@ -1,5 +1,9 @@
 # Campfire
 
+## Unreleased
+
+- **The camp icon starts beside the quest list**, at its left, not right of the middle of the screen. Where you have put it, it stays.
+
 ## 0.1.0-beta9
 
 - **A campfire that tells you where you stand with camps.** With nothing going on it's a grey fire with "No camp benefit" under it. Walk into range of a camp and it lights up - "Campfire nearby". Settle in at one and it says so while the buff comes. Once you have the benefit it stops talking altogether: the flames keep their colour only down to the time you have left, so the fire burns out from the tips as the hour goes, with the time under it and what you're getting under that - "Strength +6", coloured by stat and read from the buff itself.
