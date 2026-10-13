@@ -666,16 +666,13 @@ local function Build()
     if p and p[1] and p[2] then
         hud:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", p[1], p[2])
     else
-        -- Nowhere chosen yet: at the left of the quest list, by its top - out of the way on any
-        -- screen, and where the eye goes anyway. (It was right of the middle of the screen, in the
-        -- way of the fight.) Hung on the list, so it keeps its place beside it when that is moved in
-        -- Edit Mode; with no such list, the same corner of the screen. Dragged, it is where you left it.
-        local list = _G.ObjectiveTrackerFrame
-        if type(list) == "table" and list.GetObjectType then
-            hud:SetPoint("TOPRIGHT", list, "TOPLEFT", -6, 0)
-        else
-            hud:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -330, -170)
-        end
+        -- Nowhere chosen yet: by the top right, left of where the minimap and the quest list stand as
+        -- Blizzard has them - out of the way of the fight, and where the eye goes anyway. (It was
+        -- right of the middle of the screen. Then it was hung on the quest list's own frame, to follow
+        -- it in Edit Mode: on a new character with no quest that frame had no place of its own yet, and
+        -- the icon sat in the top LEFT corner - seen 2026-10-13, with the list at the right all along.
+        -- A place on the screen cannot be lost that way.) Dragged, it is where you left it.
+        hud:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -250, -212)
     end
 
     statRows, buffRows = {}, {}

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **The camp icon starts beside the quest list**, at its left, not right of the middle of the screen. Where you have put it, it stays.
+- **The camp icon starts by the top right**, left of the minimap and the quest list, not right of the middle of the screen. Where you have put it, it stays.
 
 ## 0.1.0-beta9
 
