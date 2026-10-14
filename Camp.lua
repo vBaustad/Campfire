@@ -676,59 +676,120 @@ local function Build()
     end
 
     statRows, buffRows = {}, {}
-    -- Nothing fires an event as time passes, so the numbers and the colour draining out of the
-    -- fire both come from here - twice a second, and only while the HUD is actually up.
-    local elapsed, retry = 0, 0
-    hud:SetScript("OnUpdate", function(_, dt)
-        -- A reading we could not take does not fix itself. Nothing fires an event while you stand
-        -- still at a camp, so without this the HUD stays dimmed on its last reading until something
-        -- unrelated happens - which is how it could sit faded with no fight anywhere near.
-        -- The same goes for a tooltip that was not ready: without something coming back round, the
-        -- buff keeps its timer and shows no stats until you reload.
-        if stale or state.statsPending then
-            retry = retry + dt
-            if retry >= RETRY_EVERY then
-                retry = 0
-                -- But not while the auras cannot be read at ALL. In a fight every one of them is
-                -- secret, which is most of why `stale` is ever set, and a retry there cannot do
-                -- better than the reading we already have - it would just scan and redraw every two
-                -- seconds for the whole fight. PLAYER_REGEN_ENABLED takes a fresh one the moment it
-                -- ends. Asked through AurasBlocked, not InCombatLockdown, so this and the scan
-                -- cannot come to different views of whether a reading is possible.
-                if not AurasBlocked() then CF.RefreshCamp() end
-            end
-        else
-            retry = 0
-        end
-        elapsed = elapsed + dt
-        if elapsed < 0.5 then return end
-        elapsed = 0
-        Tick()
-    end)
     hud:Hide()
 end
 
 -- ---------------------------------------------------------------------------
 -- Keeping it current
 -- ---------------------------------------------------------------------------
+-- Nothing fires an event as time passes, so the numbers and the colour draining out of the fire come
+-- from a clock, twice a second. It exists only while something on the HUD moves with time: a buff
+-- with an end, or a reading that has to be asked for again. The grey resting fire has neither, and
+-- that is what is on screen most of the time.
+local CLOCK_EVERY = 0.5
+local RETRY_TICKS = RETRY_EVERY / CLOCK_EVERY
+local clock, retry = nil, 0
+
+local function Moves()
+    if not (hud and hud:IsShown()) then return false end
+    -- A reading we could not take does not fix itself. Nothing fires an event while you stand still
+    -- at a camp, so without this the HUD stays dimmed on its last reading until something unrelated
+    -- happens. The same goes for a tooltip that was not ready. But not in a fight: every aura is
+    -- secret there, a retry cannot do better than the reading we have, and PLAYER_REGEN_ENABLED
+    -- takes a fresh one (and looks at this again) the moment it ends.
+    if (stale or state.statsPending) and not InCombatLockdown() then return true end
+    if not CF.db.campLocked then return false end              -- the preview's times stand still
+    local main = MainBuff(state)
+    if main and main.expires then return true end
+    if CF.db.campList then
+        for _, b in ipairs(state.buffs) do
+            if b.expires then return true end
+        end
+    end
+    return false
+end
+
+local function OnClock()
+    if stale or state.statsPending then
+        retry = retry + 1
+        if retry >= RETRY_TICKS then
+            retry = 0
+            -- Asked through AurasBlocked, not InCombatLockdown, so this and the scan cannot come to
+            -- different views of whether a reading is possible.
+            if not AurasBlocked() then CF.RefreshCamp(true) end
+        end
+    else
+        retry = 0
+    end
+    Tick()
+    if clock and not Moves() then
+        clock:Cancel()
+        clock = nil
+    end
+end
+
+--- The clock runs exactly while something moves (see Moves). Asked after every reading and redraw.
+local function Clock()
+    if Moves() then
+        if not clock then
+            retry = 0
+            clock = C_Timer.NewTicker(CLOCK_EVERY, OnClock)
+        end
+    elseif clock then
+        clock:Cancel()
+        clock = nil
+    end
+end
+
+--- Two readings that put the same thing on screen. A camp refreshes Welcoming Campfire and the game
+--- tells us about auras all the time, and most of those readings change nothing the HUD draws: the
+--- time left is written by the clock, not by Draw.
+local function Same(a, b)
+    if a.nearby ~= b.nearby or a.benefits ~= b.benefits or a.settled ~= b.settled then return false end
+    local l, r = a.buffs, b.buffs
+    if #l ~= #r then return false end
+    for i = 1, #l do
+        local x, y = l[i], r[i]
+        if x.id ~= y.id or x.expires ~= y.expires or x.stats ~= y.stats or x.icon ~= y.icon or x.name ~= y.name then
+            return false
+        end
+    end
+    return true
+end
+
 --- Read the auras again and redraw. Safe to call as often as you like; the reading is debounced.
-function CF.RefreshCamp()
+--- onAura: called for a change in your auras (or by the clock, asking again). In a fight they can't
+--- be read, and they change all the time: once the HUD has said its reading is old, nothing new can
+--- be drawn until the fight ends. And a reading that shows what is already drawn is not drawn again.
+local drawn = false
+function CF.RefreshCamp(onAura)
     if not (CF.db and CF.db.camp) then
         if hud then hud:Hide() end
+        drawn = false
+        Clock()
         return
     end
     if not hud then Build() end
     local fresh = Scan()
+    local same = false
     if fresh then
+        same = onAura and drawn and not stale and Same(fresh, state)
         state, stale = fresh, false
     else
+        if stale and onAura then Clock() return end
         stale = true        -- keep the last reading; say it is old rather than call it empty
     end
-    Draw()
+    if not same then
+        Draw()
+        drawn = true
+    end
+    Clock()
 end
 
+--- UNIT_AURA comes in bursts (a camp hands out several auras at once), so one read per burst, and
+--- it is told the reading came from an aura change so a reading that draws nothing new is skipped.
 local function Later()
-    LIB.Debounce("CampfireCamp", 0.2, CF.RefreshCamp)
+    LIB.Debounce("CampfireCamp", 0.2, function() CF.RefreshCamp(true) end)
 end
 
 --- Show the campfire icon when a camp is near, or never.
