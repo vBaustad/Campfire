@@ -1,6 +1,10 @@
 # Campfire
 
-## Unreleased
+## 0.1.0-beta10
+- **The campfire costs less to leave on screen.** It used to do its own counting every single
+  frame for as long as it was up, including the grey resting fire where nothing is changing. It
+  now ticks on a timer instead. Nothing about it looks or behaves differently - this is the same
+  clock Headstart's copy of the fire already used, and the two are kept identical on purpose.
 
 - **The camp icon starts by the top right**, left of the minimap and the quest list, not right of the middle of the screen. Where you have put it, it stays.
 
