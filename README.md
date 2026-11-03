@@ -7,8 +7,7 @@ faction. You see the spot they're at ("Goldshire"), their level and class, and w
 handy for meeting up, grouping for a quest or finding the guildie who's crafting something for you. Click a
 name to whisper them.
 
-> **Status: beta (0.1.0-beta1).** Built for the WoW: Forever beta. Expect rough edges, and please report what
-> you find.
+> Built for WoW: Forever. Please report what you find.
 
 ## What it does
 

@@ -1,5 +1,10 @@
 # Campfire
 
+## 1.0.0
+- **Out of beta, for the launch of WoW: Forever.** Campfire is the same as 0.1.0-beta10. It has
+  been checked against the game's newest client, build 1.60.1.70707, and nothing in it changes
+  what Campfire uses.
+
 ## 0.1.0-beta10
 - **The campfire costs less to leave on screen.** It used to do its own counting every single
   frame for as long as it was up, including the grey resting fire where nothing is changing. It
