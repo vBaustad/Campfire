@@ -1,6 +1,6 @@
 # Campfire
 
-## Unreleased
+## 1.0.1
 - **Fixed: since the game's update of 20 November, whispering a player from Campfire went to
   nobody.** The game stopped naming realms, and the name Campfire addressed had a dash left on
   the end, which the game reads as somebody who doesn't exist. Players who had just logged in also
