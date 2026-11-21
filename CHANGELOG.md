@@ -1,5 +1,12 @@
 # Campfire
 
+## Unreleased
+- **Fixed: since the game's update of 20 November, whispering a player from Campfire went to
+  nobody.** The game stopped naming realms, and the name Campfire addressed had a dash left on
+  the end, which the game reads as somebody who doesn't exist. Players who had just logged in also
+  waited up to a minute and a half before they saw anyone nearby, because the guild's answers to
+  their first "where is everyone" went the same way. Both use the name alone now.
+
 ## 1.0.0
 - **Out of beta, for the launch of WoW: Forever.** Campfire is the same as 0.1.0-beta10. It has
   been checked against the game's newest client, build 1.60.1.70707, and nothing in it changes
