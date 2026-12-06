@@ -1,5 +1,8 @@
 # Campfire
 
+## 1.0.2
+- Updated shared YippYapp library.
+
 ## 1.0.1
 - **Fixed: since the game's update of 20 November, whispering a player from Campfire went to
   nobody.** The game stopped naming realms, and the name Campfire addressed had a dash left on
